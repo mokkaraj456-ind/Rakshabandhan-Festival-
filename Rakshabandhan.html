@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🪢🎊 రాఖీ పండుగ శుభాకాంక్షలు 🎊🪢</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ramaraja&family=Noto+Sans+Telugu:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold: #FFD700;
+            --pink: #FF4081;
+            --blue: #40C4FF;
+        }
+        body { margin: 0; background-color: #0a0014; overflow: hidden; text-align: center; }
+        .effects-canvas { position: fixed; top: 0; left: 0; z-index: 1; pointer-events: none; }
+        .screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 2; padding: 20px; box-sizing: border-box;
+            background: rgba(10, 0, 20, 0.4); backdrop-filter: blur(4px);
+            animation: fadeIn 1.5s; font-family: 'Noto Sans Telugu', sans-serif;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .cinematic-title {
+            font-family: 'Ramaraja', serif; font-size: clamp(2.5em, 8vw, 4em); color: #fff;
+            text-shadow: 0 0 8px #fff, 0 0 20px var(--gold), 0 0 35px var(--gold);
+            animation: pulse-text 3s infinite;
+        }
+        @keyframes pulse-text {
+            0%, 100% { text-shadow: 0 0 8px #fff, 0 0 20px var(--gold), 0 0 35px var(--gold); }
+            50% { text-shadow: 0 0 8px #fff, 0 0 20px var(--pink), 0 0 35px var(--pink); }
+        }
+
+        .screen p { font-size: 1.3em; color: #FFFDE7; text-shadow: 1px 1px 3px #000; }
+        .action-button {
+            margin-top: 20px; padding: 15px 40px; font-size: 22px; font-weight: bold;
+            cursor: pointer; border: 2px solid var(--gold); border-radius: 50px;
+            background: linear-gradient(45deg, #b8860b, var(--gold)); color: #3b220c;
+            transition: transform 0.2s, box-shadow 0.2s; font-family: 'Ramaraja', serif;
+            box-shadow: 0 0 20px var(--gold);
+        }
+        .action-button:hover { transform: scale(1.05); }
+
+        #role-selection-screen, #greeting-screen { display: none; }
+        .role-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+
+        .greeting-card {
+            position: relative; width: 95%; max-width: 500px; padding: 25px;
+            background: rgba(0,0,0,0.6); border: 2px solid;
+            border-image: linear-gradient(45deg, var(--gold), var(--pink)) 1;
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(255, 64, 129, 0.7), inset 0 0 15px rgba(255, 215, 0, 0.5);
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        #sender-info { font-size: 1em; margin-bottom: 10px; color: #FFFDE7; }
+        
+        .rakhi-image {
+            width: 130px; height: 130px; border-radius: 50%; object-fit: cover;
+            border: 4px solid #fff; padding: 3px;
+            animation: 
+                pulse-rainbow-border 4s infinite linear,
+                image-breath 3s infinite ease-in-out;
+        }
+        @keyframes pulse-rainbow-border {
+            0% { border-color: #ff4d4d; box-shadow: 0 0 20px #ff4d4d; }
+            25% { border-color: #4dff4d; box-shadow: 0 0 20px #4dff4d; }
+            50% { border-color: #4d4dff; box-shadow: 0 0 20px #4d4dff; }
+            75% { border-color: #ffff4d; box-shadow: 0 0 20px #ffff4d; }
+            100% { border-color: #ff4d4d; box-shadow: 0 0 20px #ff4d4d; }
+        }
+        @keyframes image-breath {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        #greeting-message {
+            font-family: 'Ramaraja', serif; font-size: clamp(2em, 7vw, 2.8em); line-height: 1.3;
+            margin: 15px 0 10px 0; color: #fff;
+            text-shadow: 0 0 5px #fff, 0 0 15px var(--gold), 0 0 25px var(--gold);
+        }
+        #emotional-message { font-size: clamp(1em, 3vw, 1.2em); line-height: 1.7; color: #FFFDE7; text-shadow: 1px 1px 3px #000; }
+        
+        .share-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+        .share-button:hover {
+            transform: scale(1.1);
+        }
+
+        #adblock-notice {
+            display: none;
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #ffc107;
+            color: #000;
+            padding: 10px 15px;
+            border-radius: 8px;
+            z-index: 2000;
+            font-size: 0.9em;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    
+    <canvas class="effects-canvas" id="effects-canvas"></canvas>
+    
+    <audio id="festive-audio" loop>
+        <source src="https://s5.aconvert.com/convert/p3r68-cdx67/piozc-fbyqf.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <div id="welcome-screen" class="screen">
+        <h1 class="cinematic-title">రాఖీ పండుగ శుభాకాంక్షలు</h1>
+        <p>ఈ పవిత్ర బంధాన్ని ఘనంగా జరుపుకోండి</p>
+        <button class="action-button" onclick="startExperienceAndMusic()">ప్రారంభించు ✨</button>
+    </div>
+
+    <div id="role-selection-screen" class="screen">
+        <h1 class="cinematic-title">మీరు ఎవరికి పంపుతున్నారు?</h1>
+        <div class="role-buttons">
+            <button class="action-button" onclick="selectRole('sister')">నా సోదరికి</button>
+            <button class="action-button" onclick="selectRole('brother')">నా సోదరుడికి</button>
+        </div>
+    </div>
+
+    <div id="greeting-screen" class="screen">
+        <div class="greeting-card">
+            <div id="sender-info" style="display:none;"></div>
+            <img src="https://i.supaimg.com/21aa54af-efac-46e2-819a-ad4632ab8ec4.webp" alt="రాఖీ పండుగ" class="rakhi-image">
+            <h1 id="greeting-message"></h1>
+            <p id="emotional-message"></p>
+            <div class="share-buttons-container"></div>
+        </div>
+    </div>
+    
+    <div id="adblock-notice">
+        దయచేసి యాడ్ బ్లాకర్‌ను ఆఫ్ చేయండి. ఇది వెబ్‌సైట్ సక్రమంగా పనిచేయడానికి సహాయపడుతుంది.
+    </div>
+
+    <script>
+        // --- TEXT CONTENT ---
+        const sisterEmotionalMessage = "ప్రియమైన సోదరా, నువ్వు నా రక్షణ, నా స్నేహితుడు. కష్ట సమయాల్లో నాకు అండగా నిలిచావు. ఈ రాఖీ నీకు ఆనందాన్ని, ఆరోగ్యాన్ని మరియు విజయాన్ని తీసుకురావాలి.";
+        const brotherEmotionalMessage = "ప్రియమైన సోదరీ, నువ్వు నా జీవితంలో ఒక దీపంలాంటి దానివి. నీ ప్రేమ, మద్దతు నాకు ఎల్లప్పుడూ బలాన్నిస్తాయి. ఈ రాఖీ మన బంధాన్ని మరింత దృడంగా చేయాలని కోరుకుంటున్నాను.";
+        
+        // --- UI & AUDIO LOGIC ---
+        let userRole = '';
+        const audio = document.getElementById('festive-audio');
+
+        function startExperienceAndMusic() {
+            // This function is called by the first button click.
+            // Browsers allow audio to play after a user interaction like this.
+            audio.play().catch(error => console.log("Audio play failed but should proceed:", error));
+            showRoleSelection();
+        }
+        
+        function showRoleSelection() {
+            document.getElementById("welcome-screen").style.display = "none";
+            document.getElementById("role-selection-screen").style.display = "flex";
+        }
+        
+        function selectRole(role) {
+            userRole = role;
+            document.getElementById("role-selection-screen").style.display = "none";
+            showGreeting();
+        }
+        
+        function showGreeting() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const senderNameFromUrl = urlParams.get("from");
+            let senderForLink = '';
+
+            if (senderNameFromUrl) {
+                // This logic is for a person VIEWING a received card.
+                document.getElementById("sender-info").textContent = `🪢 ఈ శుభాకాంక్షలు పంపినవారు: ${decodeURIComponent(senderNameFromUrl)}`;
+                document.getElementById("sender-info").style.display = "block";
+                document.getElementById("greeting-message").innerHTML = `ప్రియమైన వారికి,<br>రాఖీ పండుగ శుభాకాంక్షలు!`;
+                document.querySelector(".share-buttons-container").innerHTML = `<button class="action-button" onclick="window.location.href=window.location.pathname">నేను కూడా శుభాకాంక్షలు పంపాలి</button>`;
+                
+                // Also start music if they land here directly
+                startExperienceAndMusic();
+
+            } else {
+                // This logic is for a person CREATING a new card.
+                let recipientName = prompt("మీరు ఈ శుభాకాంక్షలు ఎవరికి పంపుతున్నారు? వారి పేరు రాయండి:", "");
+                if (!recipientName || recipientName.trim() === "") recipientName = "నా ప్రియమైన వారికి";
+
+                senderForLink = prompt("మీ పేరు రాయండి (ఇది లింక్‌లో కనిపిస్తుంది):", "");
+                if (!senderForLink || senderForLink.trim() === "") senderForLink = "మీ స్నేహితుడు/స్నేహితురాలు";
+
+                document.getElementById("greeting-message").innerHTML = `${recipientName},<br>రాఖీ పండుగ శుభాకాంక్షలు!`;
+                updateShareLinks(senderForLink);
+            }
+            
+            const emotionalMsgElem = document.getElementById("emotional-message");
+            if (userRole === 'sister') {
+                emotionalMsgElem.textContent = brotherEmotionalMessage;
+            } else if (userRole === 'brother') {
+                emotionalMsgElem.textContent = sisterEmotionalMessage;
+            } else {
+                 emotionalMsgElem.textContent = "ఈ రాఖీ పండుగ మన బంధాన్ని మరింత దృఢంగా మార్చాలని కోరుకుంటున్నాను.";
+            }
+
+            document.getElementById("greeting-screen").style.display = "flex";
+        }
+
+        function updateShareLinks(senderName) {
+            const container = document.querySelector(".share-buttons-container");
+            container.innerHTML = `<a id="whatsapp-button" class="share-button" style="background-color: rgb(37, 211, 102);"><svg fill="currentColor" height="20px" width="20px" viewBox="0 0 448 512"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.8 0-67.6-9.5-97.2-27.9l-6.8-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"></path></svg>WhatsApp</a>`;
+            let baseUrl = window.location.origin + window.location.pathname;
+            let shareUrl = `${baseUrl}?from=` + encodeURIComponent(senderName);
+            let shareMessage = `🪢 మీకు ప్రేమపూర్వక రాఖీ పండుగ శుభాకాంక్షలు! 🫶 \n\nఈ అద్భుతమైన గ్రీటింగ్‌ను చూడటానికి కింద ఉన్న లింక్‌ను క్లిక్ చేయండి 🥰\n${shareUrl}`;
+            document.getElementById("whatsapp-button").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(shareMessage);
+        }
+        
+        window.onload = () => {
+            if (new URLSearchParams(window.location.search).has("from")) {
+                document.getElementById("welcome-screen").style.display = "none";
+                selectRole('recipient');
+            }
+        };
+        
+        // --- VISUAL EFFECTS ENGINE ---
+        const canvas = document.getElementById('effects-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        const colors = ['#FFD700', '#FF4081', '#40C4FF', '#4CAF50', '#FFFFFF'];
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y; this.color = color; this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 6 - 3; this.speedY = Math.random() * 6 - 3;
+                this.alpha = 1; this.decay = Math.random() * 0.015 + 0.005;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY; this.alpha -= this.decay;
+                if (this.alpha <= this.decay) particles.splice(particles.indexOf(this), 1);
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha; ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color; ctx.fill();
+            }
+        }
+        
+        class ConfettiParticle extends Particle {
+            constructor(x, y, color) {
+                super(x, y, color); this.size = Math.random() * 8 + 4;
+                this.gravity = 0.2; this.speedY = Math.random() * -15;
+                this.rotation = Math.random() * 360; this.rotationSpeed = Math.random() * 20 - 10;
+            }
+            update() {
+                this.alpha -= this.decay; if (this.alpha <= this.decay) particles.splice(particles.indexOf(this), 1);
+                this.speedY += this.gravity; this.y += this.speedY; this.x += this.speedX; this.rotation += this.rotationSpeed;
+            }
+            draw() {
+                ctx.save(); ctx.globalAlpha = this.alpha; ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180); ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size); ctx.restore();
+            }
+        }
+
+        function createFirework(x, y) {
+            for (let i = 0; i < 150; i++) particles.push(new Particle(x, y, colors[Math.floor(Math.random() * colors.length)]));
+        }
+
+        function createConfettiBlast() {
+            const x = Math.random() * canvas.width;
+            for (let i = 0; i < 100; i++) particles.push(new ConfettiParticle(x, canvas.height, colors[Math.floor(Math.random() * colors.length)]));
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(10, 0, 20, 0.1)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) { particles[i].update(); particles[i].draw(); }
+            ctx.globalAlpha = 1; requestAnimationFrame(animate);
+        }
+
+        setInterval(() => createFirework(Math.random() * canvas.width, Math.random() * canvas.height), 800);
+        setInterval(createConfettiBlast, 2500);
+        animate();
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+    </script>
+    
+    <!-- === YOUR NEW AD SCRIPT INTEGRATED HERE === -->
+    <script type='text/javascript' src='//pl27351463.profitableratecpm.com/6a/ea/75/6aea754fee336f44c1c6159340b01250.js'></script>
+
+    <!-- === AD BLOCKER DETECTOR SCRIPT === -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const adTest = document.createElement('div');
+            adTest.innerHTML = '&nbsp;';
+            adTest.className = 'adsbox';
+            adTest.style.position = 'absolute';
+            adTest.style.left = '-9999px';
+            document.body.appendChild(adTest);
+            setTimeout(function() {
+                if (adTest.offsetHeight === 0) {
+                    document.getElementById('adblock-notice').style.display = 'block';
+                }
+                document.body.removeChild(adTest);
+            }, 1000); 
+        });
+    </script>
+</body>
+</html>
